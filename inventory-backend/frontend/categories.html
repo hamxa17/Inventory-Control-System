@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ICS - Categories</title>
+<style>
+*{ margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { display: flex; background: #f4f6f9; min-height: 100vh; }
+.sidebar { width: 220px; background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; padding: 20px; }
+.sidebar h2 { margin-bottom: 20px; }
+.sidebar ul { list-style: none; }
+.sidebar ul li { padding: 10px 0; }
+.sidebar ul li a { color: white; text-decoration: none; font-weight: bold; display: block; }
+.sidebar ul li:hover a { color: #4da3ff; }
+.main { flex: 1; padding: 20px; }
+.header { background: #3c8dbc; color: white; padding: 15px; margin-bottom: 20px; border-radius: 5px; }
+.container { display: flex; gap: 20px; flex-wrap: wrap; }
+.panel { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); flex: 1; min-width: 300px; }
+h3 { margin-bottom: 15px; }
+input { width: 100%; padding: 10px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; }
+button { background: #2a5298; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { text-align: left; padding: 12px; border-bottom: 1px solid #ddd; }
+th { background-color: #f2f2f2; }
+</style>
+</head>
+<body>
+
+<script>
+if (localStorage.getItem("ics_authenticated") !== "true") { window.location.href = "login.html"; }
+</script>
+
+<div class="sidebar">
+  <h2>ICS Admin</h2>
+  <ul>
+    <li><a href="index.html">Dashboard</a></li>
+    <li><a href="categories.html" style="color: #4da3ff;">Categories</a></li>
+    <li><a href="products.html">Products</a></li>
+    <li><a href="stock.html">Stock</a></li>
+    <li><a href="suppliers.html">Suppliers</a></li>
+    <li><a href="transactions.html">Transactions</a></li>
+    <li><a href="#" onclick="localStorage.removeItem('ics_authenticated'); window.location.href='login.html';">Log Out</a></li>
+  </ul>
+</div>
+
+<div class="main">
+  <div class="header"><h2>Category Management</h2></div>
+  <div class="container">
+    <div class="panel">
+      <h3>Create New Category</h3>
+      <form id="categoryForm">
+        <input type="text" id="catName" required placeholder="e.g., Electronics">
+        <button type="submit">Save Category</button>
+      </form>
+    </div>
+    <div class="panel" style="flex: 2;">
+      <h3>System Categories</h3>
+      <table>
+        <thead><tr><th>ID</th><th>Name</th></tr></thead>
+        <tbody id="categoryTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const API_URL = "http://localhost:5000";
+
+async function loadCategories() {
+    try {
+        const res = await fetch(`${API_URL}/categories`);
+        const categories = await res.json();
+        const tableBody = document.querySelector("table tbody");
+        if (!tableBody) return;
+        tableBody.innerHTML = "";
+
+        if (categories.length === 0) {
+            tableBody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#888;">No classifications established.</td></tr>`;
+            return;
+        }
+
+        categories.forEach(c => {
+            const id = c.id || c.ID || c.product_id || c.PRODUCT_ID || "N/A";
+            let name = c.product_name || c.PRODUCT_NAME || "Unknown Group";
+            name = name.replace("[CATEGORY] ", ""); 
+            const desc = c.product_description || c.PRODUCT_DESCRIPTION || "";
+
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${id}</td>
+                <td><strong>${name}</strong></td>
+                <td>${desc}</td>
+            `;
+            tableBody.appendChild(row);
+        });
+    } catch (err) { console.error("Category view render failure:", err); }
+}
+
+const catForm = document.getElementById("categoryForm") || document.querySelector("form");
+if (catForm) {
+    catForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const nameEl = document.getElementById("cName") || document.getElementById("categoryName") || document.querySelector("input[type='text']");
+        const descEl = document.getElementById("cDesc") || document.getElementById("categoryDesc") || document.querySelector("textarea");
+
+        if (!nameEl) {
+            alert("Error: Category name input field not found.");
+            return;
+        }
+
+        try {
+            const res = await fetch(`${API_URL}/add-category`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    category_name: nameEl.value,
+                    category_description: descEl ? descEl.value : ""
+                })
+            });
+            if (res.ok) {
+                alert("Category saved successfully!");
+                catForm.reset();
+                loadCategories();
+            }
+        } catch (err) { console.error(err); }
+    });
+}
+
+window.addEventListener("DOMContentLoaded", loadCategories);
+</script>
+</body>
+</html>

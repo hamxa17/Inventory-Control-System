@@ -1,0 +1,19 @@
+{
+  "name": "inventory-backend",
+  "version": "1.0.0",
+  "description": "ICS Inventory Control System Backend Server Engine",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "oracledb": "^6.6.0"
+  }
+}

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management Ledger</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: #f4f6f9; display: flex; }
+        .sidebar { width: 240px; background-color: #1a252f; color: white; min-height: 100vh; padding: 20px 0; }
+        .sidebar h2 { text-align: center; margin-bottom: 30px; font-size: 22px; letter-spacing: 1px; color: #3498db; }
+        .sidebar a { display: block; color: #bdc3c7; padding: 12px 25px; text-decoration: none; font-weight: 500; transition: all 0.3s; }
+        .sidebar a:hover, .sidebar a.active { background-color: #2c3e50; color: white; border-left: 4px solid #3498db; }
+        .main-content { flex: 1; padding: 30px; }
+        .header-banner { background-color: #3498db; color: white; padding: 15px 25px; border-radius: 6px; margin-bottom: 30px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .header-banner h1 { margin: 0; font-size: 24px; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 30px; }
+        .card { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+        .card h3 { margin-top: 0; margin-bottom: 20px; color: #2c3e50; border-bottom: 2px solid #ecf0f1; padding-bottom: 10px; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: #34495e; font-size: 14px; }
+        .form-group select, .form-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 14px; }
+        button { width: 100%; background-color: #3498db; color: white; border: none; padding: 12px; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.3s; }
+        button:hover { background-color: #2980b9; }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 12px 15px; border-bottom: 1px solid #ecf0f1; }
+        th { background-color: #f8f9fa; color: #7f8c8d; text-transform: uppercase; font-size: 12px; letter-spacing: 0.5px; }
+        td { color: #2c3e50; font-size: 14px; }
+        code { background: #f1f2f6; padding: 2px 6px; border-radius: 4px; font-family: Courier, monospace; }
+    </style>
+</head>
+<body>
+
+    <div class="sidebar">
+        <h2>ICS Admin</h2>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="categories.html">Categories</a>
+        <a href="products.html">Products</a>
+        <a href="stock.html" class="active">Stock</a>
+        <a href="suppliers.html">Suppliers</a>
+        <a href="transactions.html">Transactions</a>
+    </div>
+
+    <div class="main-content">
+        <div class="header-banner">
+            <h1>Stock Profiles Management</h1>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="card">
+                <h3>Allocate Stock Profile</h3>
+                <form id="stockForm">
+                    <div class="form-group">
+                        <label for="stockProduct">Target Product</label>
+                        <select id="stockProduct" required>
+                            <option value="">-- Loading Registered Products --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockSupplier">Source Supplier</label>
+                        <select id="stockSupplier" required>
+                            <option value="">-- Loading Registered Suppliers --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="stockBatch">Batch Log Code</label>
+                        <input type="text" id="stockBatch" placeholder="e.g., BATCH-2026-01" required />
+                    </div>
+                    <div class="form-group">
+                        <label for="stockQty">Initial Quantity Balance</label>
+                        <input type="number" id="stockQty" min="0" placeholder="e.g., 100" required />
+                    </div>
+                    <button type="submit">Allocate Stock Profile</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>Current On-Hand Stock Inventory</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Stock ID</th>
+                            <th>Product Item</th>
+                            <th>Supplier Source</th>
+                            <th>Batch Identifier</th>
+                            <th>Quantity Level</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="5" style="text-align:center; color:#888;">Synchronizing with inventory database...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = "http://localhost:5000";
+
+        async function populateDropdowns() {
+            try {
+                const productRes = await fetch(`${API_URL}/products`);
+                const products = await productRes.json();
+                const productSelect = document.getElementById("stockProduct");
+                if (productSelect) {
+                    productSelect.innerHTML = '<option value="">-- Select a Registered Product --</option>';
+                    products.forEach(p => {
+                        const id = p.id || p.ID || p.product_id || p.PRODUCT_ID;
+                        const name = p.product_name || p.PRODUCT_NAME || "Unknown Item";
+                        const option = document.createElement("option");
+                        option.value = id;
+                        option.textContent = `ID ${id}: ${name}`;
+                        productSelect.appendChild(option);
+                    });
+                }
+
+                const supplierRes = await fetch(`${API_URL}/suppliers`);
+                const suppliers = await supplierRes.json();
+                const supplierSelect = document.getElementById("stockSupplier");
+                if (supplierSelect) {
+                    supplierSelect.innerHTML = '<option value="">-- Select a Registered Supplier --</option>';
+                    suppliers.forEach(s => {
+                        const id = s.id || s.ID || s.supplier_id || s.SUPPLIER_ID;
+                        const name = s.supplier_name || s.SUPPLIER_NAME || "Unknown Vendor";
+                        const option = document.createElement("option");
+                        option.value = id;
+                        option.textContent = `ID ${id}: ${name}`;
+                        supplierSelect.appendChild(option);
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to load dropdown options:", err);
+            }
+        }
+
+        async function loadStockRecords() {
+            try {
+                const res = await fetch(`${API_URL}/stocks`);
+                const stocks = await res.json();
+                const tableBody = document.querySelector("table tbody");
+                if (!tableBody) return;
+                tableBody.innerHTML = "";
+
+                if (stocks.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:#888;">No active stock profiles found.</td></tr>`;
+                    return;
+                }
+
+                stocks.forEach(s => {
+                    const id = s.id || s.ID || s.stock_id || s.STOCK_ID || "N/A";
+                    const pName = s.product_name || s.PRODUCT_NAME || "Unknown Item";
+                    const sName = s.supplier_name || s.SUPPLIER_NAME || "Unknown Vendor";
+                    const batch = s.batch_number || s.BATCH_NUMBER || "N/A";
+                    const qty = s.current_quantity || s.CURRENT_QUANTITY || 0;
+
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${id}</td>
+                        <td><strong>${pName}</strong></td>
+                        <td>${sName}</td>
+                        <td><code>${batch}</code></td>
+                        <td>${qty} Units</td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (err) { console.error("Stock render error:", err); }
+        }
+
+        document.getElementById("stockForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            
+            const productVal = document.getElementById("stockProduct").value;
+            const supplierVal = document.getElementById("stockSupplier").value;
+            const batchVal = document.getElementById("stockBatch").value;
+            const qtyVal = document.getElementById("stockQty").value;
+
+            try {
+                const res = await fetch(`${API_URL}/add-stock`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        product_id: productVal,
+                        supplier_id: supplierVal,
+                        batch_number: batchVal,
+                        current_quantity: qtyVal
+                    })
+                });
+                if (res.ok) {
+                    alert("Stock entry logged successfully!");
+                    document.getElementById("stockForm").reset();
+                    loadStockRecords();
+                }
+            } catch(err) { console.error(err); }
+        });
+
+        window.addEventListener("DOMContentLoaded", () => {
+            populateDropdowns();
+            loadStockRecords();
+        });
+    </script>
+</body>
+</html>

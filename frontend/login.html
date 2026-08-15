@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>ICS - System Authentication</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{ margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { display: flex; justify-content: center; align-items: center; min-height: 100vh; background: linear-gradient(135deg, #1e3c72, #2a5298); }
+.login-card { background: white; padding: 40px; border-radius: 8px; box-shadow: 0 10px 25px rgba(0,0,0,0.2); width: 100%; max-width: 400px; }
+h2 { margin-bottom: 10px; color: #1e3c72; text-align: center; }
+p { margin-bottom: 25px; color: #666; text-align: center; font-size: 14px; }
+.form-group { margin-bottom: 20px; }
+label { display: block; margin-bottom: 6px; font-weight: bold; font-size: 14px; color: #333; }
+input { width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 4px; font-size: 15px; }
+input:focus { outline: none; border-color: #2a5298; }
+button { width: 100%; background: #2a5298; color: white; padding: 12px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 16px; margin-top: 10px; }
+button:hover { background: #1e3c72; }
+.error-msg { color: red; text-align: center; margin-top: 15px; font-weight: bold; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<div class="login-card">
+  <h2>ICS Admin Port</h2>
+  <p>Sign in to manage corporate inventory systems</p>
+  
+  <form id="loginForm">
+    <div class="form-group">
+      <label>Username</label>
+      <input type="text" id="username" required placeholder="Enter admin identity">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" id="password" required placeholder="Enter access keys">
+    </div>
+    <button type="submit">Verify Identity</button>
+  </form>
+  <div id="errorField" class="error-msg"></div>
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const user = document.getElementById("username").value;
+    const pass = document.getElementById("password").value;
+    const errorField = document.getElementById("errorField");
+
+    errorField.textContent = "";
+
+    if (user === "admin" && pass === "ics2026") {
+        localStorage.setItem("ics_authenticated", "true");
+        window.location.href = "index.html";
+    } else {
+        errorField.textContent = "Invalid administrative clearance credentials.";
+    }
+});
+</script>
+</body>
+</html>
